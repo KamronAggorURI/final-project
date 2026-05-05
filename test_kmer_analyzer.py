@@ -40,9 +40,9 @@ def test_validate_sequence(sequence, k, expected):
 
 # Define a parameterized test for update_kmer_count() to check its correctness across several scenarios.
 @pytest.mark.parametrize("kmer_data, kmer, next_char, expected", [ # Here, the 'kmer_data' is the existing dict that holds the counts and next characters for each k-mer, 'kmer' is the specific k-mer being updated, 'next_char' is the character that follows the k-mer in the sequence, and 'expected' is the expected result post-update.
-    ({}, "AC", "G", {"AC": {"count": 2, "next_chars": {"G": 1}}}), # New k-mer added to empty data
-    ({"AC": {"count": 1, "next_chars": {"G": 1}}}, "AC", "T", {"AC": {"count": 3, "next_chars": {"G": 1, "T": 1}}}), # Existing k-mer with new next_char
-    ({"AC": {"count": 2, "next_chars": {"G": 1, "T": 1}}}, "AC", "G", {"AC": {"count": 4, "next_chars": {"G": 2, "T": 1}}}), # Existing k-mer with existing next_char
+    ({}, "AC", "G", {"AC": {"count": 1, "next_chars": {"G": 1}}}), # New k-mer added to empty data
+    ({"AC": {"count": 1, "next_chars": {"G": 1}}}, "AC", "T", {"AC": {"count": 2, "next_chars": {"G": 1, "T": 1}}}), # Existing k-mer with new next_char
+    ({"AC": {"count": 2, "next_chars": {"G": 1, "T": 1}}}, "AC", "G", {"AC": {"count": 3, "next_chars": {"G": 2, "T": 1}}}), # Existing k-mer with existing next_char
 ])
 
 # With the parameterization established, the test function 'test_update_kmer_count' will be executed multiple times for each defined set of parameters:
@@ -63,11 +63,11 @@ def test_update_kmer_count(kmer_data, kmer, next_char, expected):
 # Define a parameterized test for count_kmers_with_context() to check its correctness across several scenarios.
 @pytest.mark.parametrize("sequence, k, expected", [ # Here, 'sequence' is the input DNA sequence, 'k' is the length of the k-mers to be counted, and 'expected' is the expected output dictionary containing the counts and next character frequencies for each k-mer.
     ("ACGT", 2, {"AC": {"count": 1, "next_chars": {"G": 1}}, "CG": {"count": 1, "next_chars": {"T": 1}}}), # Valid sequence with valid k
-    ("ACGT", 3, {"ACG": {"count": 1, "next_chars": {"T": 0}}}), # Valid sequence with k equal to sequence length minus one
+    ("ACGT", 3, {"ACG": {"count": 1, "next_chars": {"T": 1}}}), # Valid sequence with k equal to sequence length minus one
     ("ACGT", 4, {}), # k equal to sequence length (no k-mers to count)
     ("ACGT", 5, {}), # k larger than sequence length (no k-mers to count)
     ("ACGT123", 2, {"AC": {"count": 1, "next_chars": {"G": 1}}, "CG": {"count": 1, "next_chars": {"T": 1}}}), # Sequence contains digits
-    ("ACGT123", 3, {"ACG": {"count": 1, "next_chars": {"T": 0}}}), # Sequence contains digits with valid k
+    ("ACGT123", 3, {"ACG": {"count": 1, "next_chars": {"T": 1}}}), # Sequence contains digits with valid k
     ("ACGT123", 4, {}), # k equal to sequence length (no k-mers to count)
     ("ACGT123", 5, {}), # k larger than sequence length (no k-mers to count)
 ])
@@ -100,7 +100,12 @@ def test_parameter_recovery():
     from kmer_analyzer import count_kmers_with_context # Import count_kmers_with_context() from the kmer_analyzer module to perform the test
     sequence = "ACGTACGT" # Define a valid DNA sequence that contains repeating k-mers to test the parameter recovery of the function
     k = 2 # Set k to 2 to analyze 2-mers in the sequence
-    expected = {"AC": {"count": 2, "next_chars": {"G":2}}, "CG": {"count": 2, "next_chars": {"T": 2}}, "GT": {"count": 2, "next_chars": {"A": 2}}} # Expected output
+    expected = {
+        "AC": {"count": 2, "next_chars": {"G":2}}, 
+        "CG": {"count": 2, "next_chars": {"T": 2}}, 
+        "GT": {"count": 1, "next_chars": {"A": 1}},
+        "TA": {"count": 1, "next_chars": {"C": 1}}, # Expected output
+    }
     assert count_kmers_with_context(sequence, k) == expected # Assert statement to check if the output matches the expectation
 
 # 3. Tests for Convergence
@@ -109,9 +114,25 @@ def test_parameter_recovery():
 # 4. Tests for Identification
 # This test checks whether count_kmers_with_context() can uniquely identify k-mer counts and next character frequencies from a sequence
 @pytest.mark.parametrize("sequence, k, expected", [ # Here, we're testing the function with different sequences and k values to see if it can uniquely identify the k-mer counts and...
-    ("ACGTACGT", 2, {"AC": {"count": 2, "next_chars": {"G":2}}, "CG": {"count": 2, "next_chars": {"T": 2}}, "GT": {"count": 2, "next_chars": {"A": 2}}}), # Sequence with repeating k-mers
-    ("AAAAAA", 2, {"AA": {"count": 5, "next_chars": {"A": 5}}}), # Sequence with only one type of k-mer
-    ("ACGT", 3, {"ACG": {"count": 1, "next_chars": {"T": 0}}}), # Sequence with unique k-mers
+    ("ACGT", 3, {"ACG": {"count": 1, "next_chars": {"T": 1}}}),
+    ("ACGT123", 2, {
+        "AC": {"count": 1, "next_chars": {"G": 1}},
+        "CG": {"count": 1, "next_chars": {"T": 1}},
+    }),
+    ("ACGT123", 3, {
+        "ACG": {"count": 1, "next_chars": {"T": 1}},
+    }),
+    ("ACGT123", 4, {}),
+    ("ACGT123", 5, {}),
+    ("ACGTACGT", 2, {
+        "AC": {"count": 2, "next_chars": {"G": 2}},
+        "CG": {"count": 2, "next_chars": {"T": 2}},
+        "GT": {"count": 1, "next_chars": {"A": 1}},
+        "TA": {"count": 1, "next_chars": {"C": 1}},
+    }),
+    ("AAAAAA", 2, {
+        "AA": {"count": 4, "next_chars": {"A": 4}},
+    }),
 ])
 
 # With the parameterization estblished, the test function 'test_identification' will be executed multiple times for each defined set of parameters:

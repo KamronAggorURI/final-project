@@ -4,19 +4,23 @@ import sys # We need sys to read CLI arguments
 # Function definitions
 def validate_sequence(sequence, k):
     '''
-    Validate the input DNA sequence by ensuring it is long enough to contain k-mers and doesn't contain any digits.
+    Validate the input DNA sequence by ensuring it is long enough to contain k-mers and doesn't contain any invalid characters.
     Args:
         sequence (str): The DNA sequence to be validated.
         k (int): The length of the k-mer to be validated against.
     Returns:
-        bool: True if the sequence is valid (long enough and contains no digits), False otherwise
+        bool: True if the sequence is valid (long enough and contains no invalid characters), False otherwise
     '''
     if len(sequence) < k: # The sequence must be at least as long as k to contain any k-mers
         return False
     for nucleotide in sequence: # For each character in the sequenec, check if it is a digit. 
         if nucleotide in '1234567890':
             return False # If any character is a digit, the sequence is invalid.
-    return True # If the sequence is long enough and contains no digits, it is valid.
+    # This edit is in response to test case: "FAILED test_kmer_analyzer.py::test_validate_sequence[ACGTN-2-False] - AssertionError: assert True == False"
+    for nucleotide in sequence: # For each character in the sequence, check if it is a valid DNA character (A, C, G, T).
+        if nucleotide not in 'ACGT':
+            return False # If any character is not a valid DNA character, the sequence is invalid.
+    return True # If the sequence is long enough and contains no invalid characters, it is valid.
 
 def update_kmer_count(kmer_data, kmer, next_char):
     '''
@@ -30,7 +34,7 @@ def update_kmer_count(kmer_data, kmer, next_char):
         dict: The updated kmer_data dictionary with the new counts and next character frequencies.
     '''
     if kmer not in kmer_data: # If the k-mer is not already in the kmer_data, initialize its count and next character frequency.
-        kmer_data[kmer] = {'count': 1, 'next_chars': {}}
+        kmer_data[kmer] = {'count': 0, 'next_chars': {}}
     
     kmer_data[kmer]['count'] += 1 # Increment the k-mer count by 1 for each occurrence of the k-mer in the sequence.
     
@@ -42,7 +46,7 @@ def update_kmer_count(kmer_data, kmer, next_char):
 
 def count_kmers_with_context(sequence, k):
     '''
-    Count k-mers in the given DNA sequenec and track the ferquency of the next character that follows each k-mer in the sequence.
+    Count k-mers in the given DNA sequence and track the frequency of the next character that follows each k-mer in the sequence.
     The function iterates through the sequence and extracts each k-mer along with the next character, updating the counts and frequencies in a dict.
     Args:
         sequence (str): The DNA sequence to be analyzed for k-mer counts.
@@ -54,7 +58,14 @@ def count_kmers_with_context(sequence, k):
     
     for i in range(len(sequence) - k): # Iterate through the DNA sequence, stopping at the point where a full k-mer can no longer be extracted.
         kmer = sequence[i:i+k] # Extract the k-mer starting at index i and of length k.
+        # This edit is in response to test case: FAILED test_kmer_analyzer.py::test_count_kmers_with_context[ACGT123-2-expected4] and so on.
+        if not validate_sequence(kmer, k): # Validate the extracted k-mer using the validate_sequence function to ensure it is valid before counting it.
+            continue # If the k-mer is invalid, skip it and continue to the next iteration of the loop.
+
         next_char = sequence[i+k] # Extract the next character that follows the k-mer, which is located at index i+k.
+        # This edit is in response to test case: FAILED test_kmer_analyzer.py::test_count_kmers_with_context[ACGT123-2-expected4] and so on.
+        if next_char in '1234567890': # If the next character is a digit, skip it and continue to the next iteration of the loop.
+            continue
         
         kmer_data = update_kmer_count(kmer_data, kmer, next_char) # Upate the k-mer count and next character frequency in the kmer_data dict using the update_kmer_count function.
     
