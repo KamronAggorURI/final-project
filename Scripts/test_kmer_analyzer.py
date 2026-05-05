@@ -35,7 +35,7 @@ def test_validate_sequence(sequence, k, expected):
     Returns:
         None
     '''
-    from kmer_analyzer import validate_sequence
+    from Scripts.kmer_analyzer import validate_sequence
     assert validate_sequence(sequence, k) == expected
 
 # Define a parameterized test for update_kmer_count() to check its correctness across several scenarios.
@@ -57,7 +57,7 @@ def test_update_kmer_count(kmer_data, kmer, next_char, expected):
     Returns:
         None
     '''
-    from kmer_analyzer import update_kmer_count
+    from Scripts.kmer_analyzer import update_kmer_count
     assert update_kmer_count(kmer_data, kmer, next_char) == expected
 
 # Define a parameterized test for count_kmers_with_context() to check its correctness across several scenarios.
@@ -83,7 +83,7 @@ def test_count_kmers_with_context(sequence, k, expected):
     Returns:
         None
     '''
-    from kmer_analyzer import count_kmers_with_context
+    from Scripts.kmer_analyzer import count_kmers_with_context
     assert count_kmers_with_context(sequence, k) == expected
 
 # 2. Tests for Parameter Recovery
@@ -97,7 +97,7 @@ def test_parameter_recovery():
     Returns:
         None
     '''
-    from kmer_analyzer import count_kmers_with_context # Import count_kmers_with_context() from the kmer_analyzer module to perform the test
+    from Scripts.kmer_analyzer import count_kmers_with_context # Import count_kmers_with_context() from the kmer_analyzer module to perform the test
     sequence = "ACGTACGT" # Define a valid DNA sequence that contains repeating k-mers to test the parameter recovery of the function
     k = 2 # Set k to 2 to analyze 2-mers in the sequence
     expected = {
@@ -146,7 +146,7 @@ def test_identification(sequence, k, expected):
     Returns:
         None
     '''
-    from kmer_analyzer import count_kmers_with_context # Import count_kmers_with_context() from the kmer_analyzer module to perform the test
+    from Scripts.kmer_analyzer import count_kmers_with_context # Import count_kmers_with_context() from the kmer_analyzer module to perform the test
     assert count_kmers_with_context(sequence, k) == expected # Assert statement to check if the output matches the expectation
 
 # Define main function to run the tests when this script is executed directly
