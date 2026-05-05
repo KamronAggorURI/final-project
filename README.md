@@ -1,5 +1,9 @@
 # DSP 439 Final Exam: Python
-![GitHub Badge](https://img.shields.io/badge/test-badgeContent-orange?logo=github)
+
+![Python](https://img.shields.io/badge/python-3.x-blue?logo=python&logoColor=white)
+![Last Commit](https://img.shields.io/github/last-commit/KamronAggorURI/final-project)
+![Repo Size](https://img.shields.io/github/repo-size/KamronAggorURI/final-project)
+![Open Issues](https://img.shields.io/github/issues/KamronAggorURI/final-project)
 
 ## Description
 **The genome of an organism consists of a very long sequence of nucleic acids.** From a computational perspective, this can be thought of as a long string of letters where the alphabet consists only of A, C, G, and T (e.g. ATGTCTGTCTGAA). This string can be divided into overlapping substrings of length k. For example, if k = 2 then the substrings for the example sequence above are AT, TG, GT, TC, CT, TG, GT, TC, CT, TG, GA, and AA.
